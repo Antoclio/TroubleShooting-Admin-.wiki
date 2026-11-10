@@ -44,7 +44,7 @@ Si j’essaye d’utiliser dig 192.168.0.2 [www.google.com](http://www.google.co
 Nous savons donc maintenant que le problème vient potentiellement du résolveur DNS. 
 Si nous regardons la configuration du dns dans Wireshark nous pouvons voir que l’adresse du serveur DNS et l’adresse du serveur DHCP
  
-##**3. Identification du problème :**
+**##3. Identification du problème :**
 
 Pour donner suite à nos tests, nous avons vu que la couche réseau était fonctionnelle grâce à un ping. Cela veut dire que nous disposons d’une adresse ip. 
 Ensuite dans la couche transport nous avons vu que le protocole DHCP fonctionnait normalement (DORA) 
