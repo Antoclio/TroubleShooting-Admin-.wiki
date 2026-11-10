@@ -51,7 +51,7 @@ Ensuite dans la couche transport nous avons vu que le protocole DHCP fonctionnai
 Une fois arrivés à la couche applicative, nous avons essayé de joindre [www.google.com](http://www.google.com/) mais ce test-là ne fonctionnait pas. C’est donc du côté du résolveur DNS qu’il faut se pencher. Lorsque nous avons regardé dans Wireshark, le nom était bon, mais on peut s’apercevoir que l’adresse configurée est celle du serveur DHCP et non du DNS. Le DNS ne sait donc pas renvoyer en retour des réponses lorsqu’on le sollicite comme nous l’avons fait. Afin d’être sûr, j’ai aussi regardé et la configuration n’est pas correcte sur le pc.
 
 ## 4. Solution :
-Le problème se résout normalement si nous changeons la configuration du dhcp, en plaçant la bonne adresse 192.168.0.2, a l'emplacement 'option domain-name-servers'. Et ensuite redémarrer celui afin que les pc ou autres machines soient mis au courant du changement 
+Le problème se résout normalement si nous changeons la configuration du dhcp (/etc/dhcp/dhcpd.conf), en plaçant la bonne adresse 192.168.0.2, a l'emplacement 'option domain-name-servers'. Et ensuite redémarrer celui afin que les pc ou autres machines soient mis au courant du changement 
 
 
 Orthographe corrigée sur Grammarly.com
