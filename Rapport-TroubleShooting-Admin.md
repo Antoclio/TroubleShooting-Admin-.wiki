@@ -4,7 +4,7 @@
 * Date: 10 novembre 2026
 * Usage de l’IAG : Aucun
 
-##1. Bug Report :
+## 1. Bug Report :
 
 Depuis peu, les employés et la direction de WoodyToys n’arrivent plus à consulter Internet, sachant qu’un consultant extérieur est venu travailler sur le serveur DHCP.
  
