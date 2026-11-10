@@ -20,7 +20,7 @@ Nous allons regarder la couche réseau :
 Afin de vérifier la connectivité à Internet , on effectue un ping a partir d'un pc se trouvant dans le réseaux. 
 
 ![alt](url)
-<img width="300" height="200" alt="Capture d’écran 2026-11-10 à 16 51 32" src="https://github.com/user-attachments/assets/f3921d15-fdb7-4b08-8350-aa3b0d3692da" />
+<img width="600" height="400" alt="Capture d’écran 2026-11-10 à 16 51 32" src="https://github.com/user-attachments/assets/f3921d15-fdb7-4b08-8350-aa3b0d3692da" />
 
 Nous attendions d'avoir une réponse icmp, ce qui confirme une connectivité IP. 
 Le résultat obtenu, comme le montre l’image, montre que la machine  IP 8.8.8.8 a bien répondu au ping. Ce qui confirme que les pc du magasin disposent d’une connectivité IP correcte 
