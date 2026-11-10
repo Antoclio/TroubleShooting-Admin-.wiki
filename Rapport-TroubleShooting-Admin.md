@@ -25,7 +25,7 @@ Afin de vérifier la connectivité à Internet , on effectue un ping a partir d'
 Nous attendions d'avoir une réponse icmp, ce qui confirme une connectivité IP. 
 Le résultat obtenu, comme le montre l’image, montre que la machine  IP 8.8.8.8 a bien répondu au ping. Ce qui confirme que les pc du magasin disposent d’une connectivité IP correcte 
 
-_**COUCHE TRANSPORT **_
+_**COUCHE TRANSPORT**_
 
 Nous allons regarder une trace Wireshark , afin de voir si la connexion se fait bien entre le client et le serveur DHCP. Nous devrions voir les 4 échanges : Discover, Offer, Request,Ack (surnommé DORA).
 
@@ -43,8 +43,8 @@ _**COUCHE APPLICATIVE**_
 Si j’essaye d’utiliser dig 192.168.0.2 [www.google.com](http://www.google.com/), je rencontre une erreur de résolveur DNS. 
 Nous savons donc maintenant que le problème vient potentiellement du résolveur DNS. 
 Si nous regardons la configuration du dns dans Wireshark nous pouvons voir que l’adresse du serveur DNS et l’adresse du serveur DHCP
-
-##** 3. Identification du problème : **
+ 
+##**3. Identification du problème :**
 
 Pour donner suite à nos tests, nous avons vu que la couche réseau était fonctionnelle grâce à un ping. Cela veut dire que nous disposons d’une adresse ip. 
 Ensuite dans la couche transport nous avons vu que le protocole DHCP fonctionnait normalement (DORA) 
