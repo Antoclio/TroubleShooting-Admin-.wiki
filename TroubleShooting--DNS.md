@@ -42,7 +42,7 @@ PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
 --- 8.8.8.8 ping statistics ---
 4 packets transmitted, 4 received, 0% packet loss, time 3004ms
 ```
-**Conclusion** : Nous savons donc que nous possédons une connectivité IP. 
+_Conclusion_ : Nous savons donc que nous possédons une connectivité IP. 
 
 ## Couche Transport : 
 
@@ -66,7 +66,7 @@ PING www.google.com (142.251.154.119) 56(84) bytes of data.
 
 <img width="1391" height="710" alt="Capture d’écran 2026-11-25 à 19 30 39" src="https://github.com/user-attachments/assets/f9c238b4-fe51-4fc5-b3d8-06e5732efded" />
 
-Conclusion : 
+_Conclusion_ : 
 
 1. Couche Applicative : Mon revolver DNS fonctionne correctement car mon pc direction arrive a joindre www.google.com 
 2. Le port d'écoute de mon DNS est bien le 53, analyse grace a la trace Wireshark. 
@@ -92,8 +92,94 @@ udp        0      0 127.0.0.1:53            0.0.0.0:*                           
 udp        0      0 127.0.0.1:53            0.0.0.0:*                           847/named           
 ```
 
-_conclusion_  : le port d'écoute de notre resolveur est bien le 53 . 
+_Conclusion_  : le port d'écoute de notre resolveur est bien le 53 . 
 
+
+## Couche Applicative : 
+
+Nous avons vu juste avant avec mon test sur le port en écoute que la résolveur fonctionne correctement lorsque je veux joindre www.google.com. 
+
+```root@direction:/# ping www.google.com 
+PING www.google.com (142.251.154.119) 56(84) bytes of data.
+64 bytes from 142.251.154.119: icmp_seq=1 ttl=127 time=16.7 ms
+64 bytes from 142.251.154.119: icmp_seq=2 ttl=127 time=21.9 ms
+64 bytes from 142.251.154.119: icmp_seq=3 ttl=127 time=18.0 ms
+64 bytes from 142.251.154.119: icmp_seq=4 ttl=127 time=18.3 ms
+^C
+--- www.google.com ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3001ms
+```
+
+Jusqu’à présent, nous sommes sur que nous avons une connectivité IP, que notre revolver écoute sur le bon port : 53 , et que nous arrivons a faire une simple requête vers www.google.com. Dirigeons-nous vers le domaine de woodytoys.lab alors.  
+
+Faisons un ping afin de voir si le domaine est joignable : 
+
+_commande utiliser :_ ```ping woodytoys.lab```
+
+* Réponse attendue : Nous devons obtenir des ICMP Echo Reply, ce qui montre qu'il n'y a pas d'erreur. 
+* réponse obtenue : Nous obtenons un Name or Service not know
+
+```root@direction:/# ping www.woodytoys.lab
+ping: woodytoys.lab: Name or service not known
+```
+
+Analysons avec un trace Wireshark en plus. 
+
+<img width="1407" height="693" alt="Capture d’écran 2026-11-25 à 20 34 21" src="https://github.com/user-attachments/assets/ecbc7dbd-782d-4c15-bd56-d8c1899028bb" />
+
+Conclusion : Nous pouvons ici, dans les trames, que le lors du ping ou nous demandons le www.woodytoys.lab, le resolveur a effectuer une requête mais cela nous retourne No such Name .   
+
+Nous voyons donc ici qu'il y a un problème, alors approfondissons du côté du SOA. Cela nous permettre de savoir ce qui se passe au niveau de la resolution du nom.  
+
+Utilisation de ```dig @192.168.0.3 woodytoys.lab``` 
+
+* Réponse attendue : il doit retourner que www.woodtoys.lab se résout au serveur www a l'adresse 192.168.0.4 
+* Réponse obtenue : Nous obtenons bien ```www.woodytoys.lab.	86400	IN	A	192.168.0.4 ```. Ce qui dit que www.woodytoys.lab se résout bien dans le serveur www. 
+
+```dig @192.168.0.3 www.woodytoys.lab
+
+; <<>> DiG 9.18.30-0ubuntu0.20.04.2-Ubuntu <<>> @192.168.0.3 www.woodytoys.lab
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 31411
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: d3b3d314ded8b090010000006b073bd4feaa7593ee2f8fb7 (good)
+;; QUESTION SECTION:
+;www.woodytoys.lab.		IN	A
+
+;; ANSWER SECTION:
+www.woodytoys.lab.	86400	IN	A	192.168.0.4
+
+;; Query time: 1 msec
+;; SERVER: 192.168.0.3#53(192.168.0.3) (UDP)
+;; WHEN: Wed Nov 25 19:49:40 UTC 2026
+;; MSG SIZE  rcvd: 90
+```
+Conclusion : le SOA peut donc être écarté de la cause car il renvoie bien au bon endroit pour la resolution de www.woodytoys.lab. 
+
+Nous pouvons utiliser ```nslookup```afin de voir aussi ce qu'il se passe lors de la resolution. 
+
+_commande utiliser_ : ```nslookup www.woodytoys.lab```
+
+* Réponse attendue : la requête doit me renvoyer l'adresse ip du domaine www.woodytoys.lab. 
+* Réponse obtenue : Nous obtenons une réponse comme quoi, le serveur ne trouve pas www.woodytoys.lab. 
+
+```root@direction:/# nslookup www.woodytoys.lab
+Server:		192.168.0.2
+Address:	192.168.0.2#53
+
+** server can't find www.woodytoys.lab: NXDOMAIN
+```
+ 
+Conclusion : Il doit y avoir un problème au niveau du domaine de www.woodytoys.lab car le serveur ne le trouve pas. 
+ 
+
+ 
 
 
 
