@@ -29,8 +29,8 @@ Afin de verifier la connectivité vers Internet un ping depuis un poste de trava
 
 _commande utiliser :_ ```ping 8.8.8.8```
 
-*Resultat attendu : réponse de message ICMP Echo Reply sans erreur : 
-*Resultat obtenu : Réponse sans erreur, ce qui l'hôte distant répond . 
+* Resultat attendu : réponse de message ICMP Echo Reply sans erreur : 
+* Resultat obtenu : Réponse sans erreur, ce qui l'hôte distant répond . 
 
 Nous savons donc que nous possédons une connectivité vers Internet.
 
