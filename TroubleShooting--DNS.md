@@ -8,9 +8,9 @@
 
 * Retour utilisateur : le directeur de l'entreprise woodytoys se plaint de problèmes de connexion Internet et d'accès au services de l'entreprise ( environnement : woodytoys.lab). 
 
-* LA reproduction du bug peut se faire sur le logiciel GNS 3 afin de realiser celui ci il faut : 
+* La reproduction du bug peut se faire sur le logiciel GNS 3 afin de realiser celui ci il faut : 
     1. Démarrer les différents appareils du réseau. 
-    2. Démarrer le serveur DHCP grâce à la commande ```dhcpd -g``` dans le repertoire /etc/dhcp . 
+    2. Démarrer le serveur DHCP grâce à la commande ```dhcpd -d``` dans le repertoire /etc/dhcp . 
     3. Démarrer le serveur DNS grâce à la commande ```named -g```dans le repertoire /etc/bind . 
 
 L'ensemble du réseaux se trouve dans le réseaux 192.168.0.0/24
