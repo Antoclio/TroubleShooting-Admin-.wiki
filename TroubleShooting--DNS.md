@@ -232,7 +232,7 @@ Rappelons nous de tous nos test :
 
 Allons culture le fichier de configuration de DNS : ```/etc/bind/named``` 
 
-```  GNU nano 4.8                       named.conf                                 
+```                              
 options {
         directory "/var/cache/bind";
         allow-recursion {
@@ -264,9 +264,35 @@ Le problème peut etre régler en ajoutant la zone du woodytoys.lab :
     forwarders { 192.168.0.3; };  
 	forward only;  
 };
-
 ``` 
-  
+
+Ce qui nous donne un fichier de configuration : 
+
+```options {
+        directory "/var/cache/bind";
+        allow-recursion {
+                        192.168.0.0/24;
+                        127.0.0.1/32;
+        };
+        // Configure the IPs to listen on here.
+        listen-on { any; };
+        listen-on-v6 { none; };
+        pid-file "/var/run/named/named.pid";
+        allow-transfer { none; };
+        dnssec-validation no;
+};
+
+zone "." IN {
+    type hint;
+    file "/usr/share/dns/root.hints";
+};
+
+zone "woodytoys.lab" IN {  
+    type forward;  
+    forwarders { 192.168.0.3; };  
+	forward only;  
+};
+```
 
 Maintenant si j'essaye de joindre www.woodytoys.lab, cela fonctionne : 
 
