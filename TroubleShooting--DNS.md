@@ -259,7 +259,8 @@ Nous pouvons voir ici que la zone woodytoys.lab n'a pas été configurée sur le
 
 Le problème peut etre régler en ajoutant la zone du woodytoys.lab : 
 
-```zone "woodytoys.lab" IN {  
+``` 
+zone "woodytoys.lab" IN {  
     type forward;  
     forwarders { 192.168.0.3; };  
 	forward only;  
@@ -268,7 +269,8 @@ Le problème peut etre régler en ajoutant la zone du woodytoys.lab :
 
 Ce qui nous donne un fichier de configuration : 
 
-```options {
+``` 
+options {
         directory "/var/cache/bind";
         allow-recursion {
                         192.168.0.0/24;
