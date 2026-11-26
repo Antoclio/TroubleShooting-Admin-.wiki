@@ -177,9 +177,109 @@ Address:	192.168.0.2#53
 ```
  
 Conclusion : Il doit y avoir un problème au niveau du domaine de www.woodytoys.lab car le serveur ne le trouve pas. 
- 
 
- 
+
+Dernière Vérification dans le ```logs``` : 
+
+_Commande utiliser_ : ```ping www.xoodytoys.lab``` et alors regarder dans les logs du resolver DNS ce qu'il se passe  
+
+```26-Nov-2026 13:49:47.027 running
+26-Nov-2026 13:53:06.290 network unreachable resolving './NS/IN': 2001:7fd::1#53
+26-Nov-2026 13:53:06.290 network unreachable resolving 'lab/NS/IN': 2001:7fd::1#53
+26-Nov-2026 13:53:06.290 network unreachable resolving './NS/IN': 2801:1b8:10::b#53
+26-Nov-2026 13:53:06.290 network unreachable resolving 'lab/NS/IN': 2801:1b8:10::b#53
+26-Nov-2026 13:53:06.290 network unreachable resolving './NS/IN': 2001:500:12::d0d#53
+26-Nov-2026 13:53:06.290 network unreachable resolving 'lab/NS/IN': 2001:500:12::d0d#53
+26-Nov-2026 13:53:06.290 network unreachable resolving './NS/IN': 2001:500:9f::42#53
+26-Nov-2026 13:53:06.290 network unreachable resolving 'lab/NS/IN': 2001:500:9f::42#53
+26-Nov-2026 13:53:06.290 network unreachable resolving './NS/IN': 2001:500:2f::f#53
+26-Nov-2026 13:53:06.290 network unreachable resolving 'lab/NS/IN': 2001:500:2f::f#53
+26-Nov-2026 13:53:06.291 network unreachable resolving './NS/IN': 2001:503:c27::2:30#53
+26-Nov-2026 13:53:06.291 network unreachable resolving 'lab/NS/IN': 2001:503:c27::2:30#53
+26-Nov-2026 13:53:06.291 network unreachable resolving './NS/IN': 2001:500:2::c#53
+26-Nov-2026 13:53:06.291 network unreachable resolving 'lab/NS/IN': 2001:500:2::c#53
+26-Nov-2026 13:53:06.291 network unreachable resolving './NS/IN': 2001:500:a8::e#53
+26-Nov-2026 13:53:06.291 network unreachable resolving 'lab/NS/IN': 2001:500:a8::e#53
+26-Nov-2026 13:53:06.291 network unreachable resolving './NS/IN': 2001:dc3::35#53
+26-Nov-2026 13:53:06.291 network unreachable resolving 'lab/NS/IN': 2001:dc3::35#53
+26-Nov-2026 13:53:06.291 network unreachable resolving './NS/IN': 2001:500:2d::d#53
+26-Nov-2026 13:53:06.291 network unreachable resolving 'lab/NS/IN': 2001:500:2d::d#53
+26-Nov-2026 13:53:06.291 network unreachable resolving './NS/IN': 2001:7fe::53#53
+26-Nov-2026 13:53:06.291 network unreachable resolving 'lab/NS/IN': 2001:7fe::53#53
+26-Nov-2026 13:53:06.291 network unreachable resolving './NS/IN': 2001:500:1::53#53
+26-Nov-2026 13:53:06.291 network unreachable resolving 'lab/NS/IN': 2001:500:1::53#53
+26-Nov-2026 13:53:06.291 network unreachable resolving './NS/IN': 2001:503:ba3e::2:30#53
+26-Nov-2026 13:53:06.291 network unreachable resolving 'lab/NS/IN': 2001:503:ba3e::2:30#53
+26-Nov-2026 13:53:06.328 network unreachable resolving 'www.woodytoys.lab/A/IN': 2001:7fe::53#53
+26-Nov-2026 13:53:06.328 network unreachable resolving 'www.woodytoys.lab/AAAA/IN': 2001:7fe::53#53
+26-Nov-2026 13:53:06.328 network unreachable resolving 'www.woodytoys.lab/A/IN': 2001:500:1::53#53
+26-Nov-2026 13:53:06.329 network unreachable resolving 'www.woodytoys.lab/AAAA/IN': 2001:500:1::53#53
+26-Nov-2026 13:53:06.329 network unreachable resolving 'www.woodytoys.lab/A/IN': 2001:503:ba3e::2:30#53
+26-Nov-2026 13:53:06.329 network unreachable resolving 'www.woodytoys.lab/AAAA/IN': 2001:503:ba3e::2:30#53
+```
+
+Conclusion : Nous pouvons encore une fois faire un problème de resolution et que le serveur ne trouve pas le nom woodytoys.lab . 
+
+
+# 3. Identification et description du problème : 
+
+Rappelons nous de tous nos test : 
+
+* La couche reseaux fonctionne correctement au niveau de la connectivité IP. 
+* La couche transport ne possède pas de problème, que ce soir au niveau  du port sur écoute du DNS, de la communication vers un hôte distant
+* Nous avons vu avec ```ping www.google.com``` que le resolveur fonctionne au niveau de requête DNS. 
+* Cependant lorsque nous essayons d'atteindre le domaine ```www.woodytoys.lab``` , nous n'y arrivons pas car le serveur n'arrive pas a atteindre le domaine woodytoys.lab 
+
+Allons culture le fichier de configuration de DNS : ```/etc/bind/named``` 
+
+```  GNU nano 4.8                       named.conf                                 
+options {
+        directory "/var/cache/bind";
+        allow-recursion {
+                        192.168.0.0/24;
+                        127.0.0.1/32;
+        };
+        // Configure the IPs to listen on here.
+        listen-on { any; };
+        listen-on-v6 { none; };
+        pid-file "/var/run/named/named.pid";
+        allow-transfer { none; };
+        dnssec-validation no;
+};
+
+zone "." IN {
+    type hint;
+    file "/usr/share/dns/root.hints";
+};
+```
+
+Nous pouvons voir ici que la zone woodytoys.lab n'a pas été configurée sur le resolver.  
+
+# 4. Proposition de solution : 
+
+Le problème peut etre régler en ajoutant la zone du woodytoys.lab : 
+
+```zone "woodytoys.lab" IN {  
+    type forward;  
+    forwarders { 192.168.0.3; };  
+	forward only;  
+};
+
+``` 
+  
+
+Maintenant si j'essaye de joindre www.woodytoys.lab, cela fonctionne : 
+
+```root@direction:/# ping www.woodytoys.lab
+PING www.woodytoys.lab (192.168.0.4) 56(84) bytes of data.
+64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=1 ttl=64 time=4.37 ms
+64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=2 ttl=64 time=0.822 ms
+64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=3 ttl=64 time=0.901 ms
+64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=4 ttl=64 time=0.542 ms
+64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=5 ttl=64 time=0.893 ms
+```
+
+Les utilisateurs ont maintenant accès aa domaine woodytoys.lab
 
 
 
