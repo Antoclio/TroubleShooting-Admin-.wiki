@@ -5,7 +5,7 @@
 * AI : NON 
 * Orthographe et grammaire corrigées sur grammarly.com. 
 * Version 1 : 27 novembre 2026
-*Version 2 : 23 décembre 2027
+* Version 2 : 23 décembre 2027
 
 # 1. Bug Report : 
 
