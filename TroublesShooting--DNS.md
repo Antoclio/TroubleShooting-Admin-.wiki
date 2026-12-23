@@ -1,20 +1,23 @@
-# TroublesShooting  DNS -  Exercices 3 : 
+# Troubleshooting  DNS -  Exercice 3 : 
 
 * Auteur :  Antonin Fonteyn 
 * Date :  25 Novembre 2026
 * AI : NON 
 * Orthographe et grammaire corrigées sur grammarly.com. 
 * Version 1 : 27 novembre 2026
-* Version 2 : 23 décembre 2027
+* Version 2 : 23 décembre 2026
 
 # 1. Bug Report : 
 
 * Retour utilisateur : le directeur de l’entreprise woodytoys se plaint de problèmes de connexion Internet et d’accès aux services de l’entreprise ( environnement : woodytoys.lab). 
 
-* La reproduction du bug peut se faire sur le logiciel GNS3. ci il faut :
+* La reproduction du bug peut se faire sur le logiciel GNS3. s'il faut :
     1. Démarrer les différents appareils du réseau. 
-    2. Démarrer le serveur DHCP grâce à la commande ```dhcpd -d``` dans le répertoire /etc/dhcp .
-    3. Démarrer le serveur DNS grâce à la commande ```named -g``` dans le répertoire /etc/bind . 
+    2. Démarrer le serveur DHCP avec la commande `dhcpd -d` dans le répertoire /etc/dhcp.
+    3. Démarrer le serveur DNS avec la commande `named -g` dans le répertoire /etc/bind. 
+    4. Démarrer le serveur SOA avec la commande  `named -g` dans le répertoire /etc/bind.
+
+L’argument `-x` dans les commandes ci-dessus permet de voir les logs de la machine au démarrage. 
 
 L'ensemble du réseau se trouve dans le réseau 192.168.0.0/24
 
@@ -26,7 +29,7 @@ Voici le schéma de celui-ci :
 
 # 2. Collecte des symptômes : 
 
-## Couche Réseaux : 
+## Couche Réseau : 
 
 Afin de vérifier la connectivité vers Internet, un ping depuis un poste de travail ( direction ou atelier ) vers un hôte hors du domaine. 
 
@@ -49,7 +52,7 @@ _Conclusion_ : Nous savons donc que nous possédons une connectivité IP.
 
 ## Couche Transport : 
 
-**Analyse d'une trace WireShark afin de voir si le DNS écoute sur le bon port** : 
+**Analyse d'une trace Wireshark afin de voir si le DNS écoute sur le bon port** : 
 
 _commande à utiliser : ping google.com (couche applicative) & WireShark 
 
@@ -126,7 +129,7 @@ _commande à utiliser :_ ```ping woodytoys.lab```
 ping: woodytoys.lab: Name or service not known
 ```
 
-Analysons avec un trace Wireshark en plus. 
+Analysons avec une trace Wireshark en plus. 
 
 <img width="1407" height="693" alt="Capture d’écran 2026-11-25 à 20 34 21" src="https://github.com/user-attachments/assets/ecbc7dbd-782d-4c15-bd56-d8c1899028bb" />
 
@@ -136,7 +139,7 @@ Nous voyons donc ici qu’il y a un problème, alors approfondissons du côté d
 
 Utilisation de ```dig @192.168.0.3 woodytoys.lab``` 
 
-* Réponse attendue : il doit retourner que www.woodtoys.lab se résout au serveur www à l'adresse 192.168.0.4 
+* Réponse attendue : il doit retourner que www.woodytoys.lab se résout au serveur www à l'adresse 192.168.0.4 
 * Réponse obtenue : Nous obtenons bien ```www.woodytoys.lab.	86400	IN	A	192.168.0.4 ```. Ce qui dit que www.woodytoys.lab se résout bien sur le serveur www. 
 
 ```dig @192.168.0.3 www.woodytoys.lab
@@ -221,17 +224,19 @@ _Commande à utiliser_ : ```ping www.woodytoys.lab``` et alors regarder dans les
 26-Nov-2026 13:53:06.329 network unreachable resolving 'www.woodytoys.lab/AAAA/IN': 2001:503:ba3e::2:30#53
 ```
 
-Conclusion : Nous pouvons encore une fois avoir un problème de résolution où le serveur ne trouve pas le nom woodytoys.lab .
+Conclusion : Nous pouvons encore une fois voir un problème de résolution où le serveur ne trouve pas le nom woodytoys.lab .
 
 # 3. Identification et description du problème : 
 
-Rappelons-nous de tous nos tests :
+Rappelons tous nos tests
 
 * La couche réseau fonctionne correctement au niveau de la connectivité IP.
 * La couche transport ne présente pas de problème, que ce soit au niveau  du port d’écoute du DNS ou de la communication vers un hôte distant.
 
 * Nous avons vu avec ```ping www.google.com``` que le résolveur fonctionne au niveau de la requête DNS. 
 * Cependant, lorsque nous essayons d'atteindre le domaine ```www.woodytoys.lab``` , nous n'y arrivons pas car le résolveur n'arrive pas à atteindre le domaine woodytoys.lab 
+
+* Dans les logs, nous pouvons voir que le serveur interroge le serveur racine pour `lab` et `woodytoys.lab` aussi , ce qui explique l'erreur `NXDOMAIN` lors du nslookup. Cela montre que la requête se passe sur le résolveur (serveur racine) et non sur le SOA. 
 
 Allons consulter le fichier de configuration de DNS : ```/etc/bind/named``` 
 
@@ -298,7 +303,7 @@ zone "woodytoys.lab" IN {
 };
 ```
 
-Maintenant si j'essaye de joindre www.woodytoys.lab, cela fonctionne : 
+* Maintenant si j'essaie de joindre www.woodytoys.lab, cela fonctionne : 
 
 ```root@direction:/# ping www.woodytoys.lab
 PING www.woodytoys.lab (192.168.0.4) 56(84) bytes of data.
@@ -308,6 +313,12 @@ PING www.woodytoys.lab (192.168.0.4) 56(84) bytes of data.
 64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=4 ttl=64 time=0.542 ms
 64 bytes from 192.168.0.4 (192.168.0.4): icmp_seq=5 ttl=64 time=0.893 ms
 ```
+
+* Nous pouvons en même temps analyser une trace Wireshark afin de s'assurer que la zone que nous avons ajoutée renvoie bien les requête vers le SOA : 
+
+<img width="1395" height="236" alt="Capture d’écran 2026-12-23 à 17 12 20" src="https://github.com/user-attachments/assets/82c42726-7341-4763-a5d2-b747c64160b1" />
+
+Nous voyons bien qu'au quatrième paquet, le SOA est sollicité. 
 
 Les utilisateurs ont maintenant accès au domaine woodytoys.lab. 
 
