@@ -4,6 +4,8 @@
 * Date :  25 Novembre 2026
 * AI : NON 
 * Orthographe et grammaire corrigées sur grammarly.com. 
+* Version 1 : 27 novembre 2026
+*Version 2 : 23 décembre 2027
 
 # 1. Bug Report : 
 
@@ -20,7 +22,7 @@ Voici le schéma de celui-ci :
 
 <img width="949" height="629" alt="Capture d’écran 2026-11-25 à 19 04 15" src="https://github.com/user-attachments/assets/2fd680e8-0ed7-4efe-9976-82d0c8348213" />
 
-* Afin de visualiser le problème, si l'on essaye de joindre woodytoys.lab grâce à un ping, nous n'y arrivons pas. 
+* Afin de visualiser le problème, si l'on essaye de joindre woodytoys.lab grâce à un ping depuis l'un des deux pc clients, nous n'y arrivons pas. 
 
 # 2. Collecte des symptômes : 
 
@@ -223,15 +225,13 @@ Conclusion : Nous pouvons encore une fois avoir un problème de résolution où 
 
 # 3. Identification et description du problème : 
 
-
-
 Rappelons-nous de tous nos tests :
 
 * La couche réseau fonctionne correctement au niveau de la connectivité IP.
 * La couche transport ne présente pas de problème, que ce soit au niveau  du port d’écoute du DNS ou de la communication vers un hôte distant.
 
 * Nous avons vu avec ```ping www.google.com``` que le résolveur fonctionne au niveau de la requête DNS. 
-* Cependant, lorsque nous essayons d'atteindre le domaine ```www.woodytoys.lab``` , nous n'y arrivons pas car le serveur n'arrive pas à atteindre le domaine woodytoys.lab 
+* Cependant, lorsque nous essayons d'atteindre le domaine ```www.woodytoys.lab``` , nous n'y arrivons pas car le résolveur n'arrive pas à atteindre le domaine woodytoys.lab 
 
 Allons consulter le fichier de configuration de DNS : ```/etc/bind/named``` 
 
